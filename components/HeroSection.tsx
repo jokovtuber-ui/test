@@ -1,25 +1,37 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import { MapPin, ArrowRight, Bus, Clock, Shield, Star, ChevronDown } from "lucide-react";
 
-function Particles() {
-  const particles = Array.from({ length: 18 }, (_, i) => ({
-    id: i,
-    left: `${Math.random() * 100}%`,
-    top: `${Math.random() * 100}%`,
-    size: 3 + Math.random() * 4,
-    driftX: `${(Math.random() - 0.5) * 80}px`,
-    driftY: `${-20 - Math.random() * 60}px`,
-    duration: `${6 + Math.random() * 6}s`,
-    delay: `${Math.random() * 6}s`,
-    opacity: 0.15 + Math.random() * 0.25,
-  }));
+// Deterministic pseudo-random number generator to avoid hydration mismatches
+function seededRandom(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 16807 + 0) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
 
+const PARTICLE_DATA = (() => {
+  const rng = seededRandom(42);
+  return Array.from({ length: 18 }, (_, i) => ({
+    id: i,
+    left: `${(rng() * 100).toFixed(4)}%`,
+    top: `${(rng() * 100).toFixed(4)}%`,
+    size: `${(3 + rng() * 4).toFixed(4)}px`,
+    driftX: `${((rng() - 0.5) * 80).toFixed(4)}px`,
+    driftY: `${(-20 - rng() * 60).toFixed(4)}px`,
+    duration: `${(6 + rng() * 6).toFixed(4)}s`,
+    delay: `${(rng() * 6).toFixed(4)}s`,
+    opacity: `${(0.15 + rng() * 0.25).toFixed(4)}`,
+  }));
+})();
+
+function Particles() {
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-      {particles.map((p) => (
+      {PARTICLE_DATA.map((p) => (
         <div
           key={p.id}
           className="absolute rounded-full bg-primary-foreground/30 animate-particle-drift"
@@ -211,78 +223,35 @@ const ROUTES = [
   { from: "Bandung", to: "Garut", price: "Rp 35.000", duration: "1.5 jam", cls: "Ekonomi" },
 ];
 
-function FloatingInfoCards() {
+const INFO_CARDS = [
+  { icon: Shield, label: "Perjalanan Aman", desc: "Armada terawat & berasuransi", iconBg: "bg-green-400/20", iconColor: "text-green-300" },
+  { icon: Star, label: "Rating 4.8/5", desc: "Dari 10.000+ penumpang", iconBg: "bg-yellow-400/20", iconColor: "text-yellow-300" },
+  { icon: Clock, label: "Tepat Waktu", desc: "98% on-time departure", iconBg: "bg-blue-300/20", iconColor: "text-blue-200" },
+];
+
+function InfoCardRow() {
   return (
-    <div className="absolute inset-0 pointer-events-none hidden lg:block" aria-hidden="true">
-      {/* Safety card - top right area */}
-      <motion.div
-        className="absolute top-32 right-[8%] pointer-events-auto"
-        initial={{ opacity: 0, scale: 0.8, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.7 }}
-      >
+    <motion.div
+      className="hidden lg:grid grid-cols-3 gap-3"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, delay: 0.7, ease: "easeOut" }}
+    >
+      {INFO_CARDS.map((card, i) => (
         <motion.div
-          className="flex items-center gap-3 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 px-4 py-3 shadow-lg cursor-default"
-          animate={{ y: [0, -6, 0] }}
-          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-          whileHover={{ scale: 1.05, backgroundColor: "rgba(255,255,255,0.15)" }}
+          key={card.label}
+          className="flex flex-col items-center gap-2 rounded-xl bg-white/[0.07] backdrop-blur-md border border-white/[0.1] px-3 py-4 shadow-lg cursor-default text-center"
+          whileHover={{ scale: 1.04, backgroundColor: "rgba(255,255,255,0.12)" }}
+          transition={{ type: "spring", stiffness: 300, damping: 20 }}
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-green-400/20">
-            <Shield className="h-4 w-4 text-green-300" />
+          <div className={`flex h-9 w-9 items-center justify-center rounded-lg ${card.iconBg}`}>
+            <card.icon className={`h-4 w-4 ${card.iconColor}`} />
           </div>
-          <div>
-            <p className="text-xs font-semibold text-primary-foreground">Perjalanan Aman</p>
-            <p className="text-[10px] text-primary-foreground/50">Armada terawat & berasuransi</p>
-          </div>
+          <p className="text-xs font-semibold text-primary-foreground leading-tight">{card.label}</p>
+          <p className="text-[10px] text-primary-foreground/45 leading-tight">{card.desc}</p>
         </motion.div>
-      </motion.div>
-
-      {/* Rating card - middle right */}
-      <motion.div
-        className="absolute top-[46%] right-[4%] pointer-events-auto"
-        initial={{ opacity: 0, scale: 0.8, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.9 }}
-      >
-        <motion.div
-          className="flex items-center gap-3 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 px-4 py-3 shadow-lg cursor-default"
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-          whileHover={{ scale: 1.05, backgroundColor: "rgba(255,255,255,0.15)" }}
-        >
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-yellow-400/20">
-            <Star className="h-4 w-4 text-yellow-300" />
-          </div>
-          <div>
-            <p className="text-xs font-semibold text-primary-foreground">Rating 4.8/5</p>
-            <p className="text-[10px] text-primary-foreground/50">Dari 10.000+ penumpang</p>
-          </div>
-        </motion.div>
-      </motion.div>
-
-      {/* Time card - lower right */}
-      <motion.div
-        className="absolute bottom-[30%] right-[12%] pointer-events-auto"
-        initial={{ opacity: 0, scale: 0.8, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 1.1 }}
-      >
-        <motion.div
-          className="flex items-center gap-3 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 px-4 py-3 shadow-lg cursor-default"
-          animate={{ y: [0, -5, 0] }}
-          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-          whileHover={{ scale: 1.05, backgroundColor: "rgba(255,255,255,0.15)" }}
-        >
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-300/20">
-            <Clock className="h-4 w-4 text-blue-200" />
-          </div>
-          <div>
-            <p className="text-xs font-semibold text-primary-foreground">Tepat Waktu</p>
-            <p className="text-[10px] text-primary-foreground/50">98% keberangkatan on-time</p>
-          </div>
-        </motion.div>
-      </motion.div>
-    </div>
+      ))}
+    </motion.div>
   );
 }
 
@@ -304,7 +273,7 @@ function QuickRouteSearch() {
 
   return (
     <motion.div
-      className="hidden lg:block relative z-10"
+      className="relative z-10"
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.7, delay: 0.5, ease: "easeOut" }}
@@ -437,9 +406,6 @@ export default function HeroSection() {
       {/* Bus illustration - right side */}
       <HeroBusIllustration />
 
-      {/* Floating info cards */}
-      <FloatingInfoCards />
-
       {/* Content - two column grid */}
       <motion.div
         className="relative z-10 mx-auto max-w-7xl w-full px-6 pt-28 pb-20 md:pt-32 md:pb-24"
@@ -522,8 +488,9 @@ export default function HeroSection() {
           </motion.div>
         </div>
 
-        {/* Right column - Route Search widget */}
-        <div className="flex justify-center lg:justify-end">
+        {/* Right column - Info cards + Route Search widget */}
+        <div className="flex flex-col gap-5 lg:justify-center">
+          <InfoCardRow />
           <QuickRouteSearch />
         </div>
         </div>
