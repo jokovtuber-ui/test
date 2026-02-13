@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { MapPin, ArrowRight } from "lucide-react";
+import { useRef, useState } from "react";
+import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
+import { MapPin, ArrowRight, Bus, Clock, Shield, Star, ChevronDown } from "lucide-react";
 
 function Particles() {
   const particles = Array.from({ length: 18 }, (_, i) => ({
@@ -203,6 +203,212 @@ function HeroBusIllustration() {
   );
 }
 
+const ROUTES = [
+  { from: "Jakarta", to: "Bandung", price: "Rp 85.000", duration: "3 jam", cls: "Eksekutif" },
+  { from: "Surabaya", to: "Malang", price: "Rp 45.000", duration: "2 jam", cls: "Bisnis" },
+  { from: "Semarang", to: "Yogyakarta", price: "Rp 55.000", duration: "2.5 jam", cls: "Eksekutif" },
+  { from: "Jakarta", to: "Semarang", price: "Rp 150.000", duration: "6 jam", cls: "VIP" },
+  { from: "Bandung", to: "Garut", price: "Rp 35.000", duration: "1.5 jam", cls: "Ekonomi" },
+];
+
+function FloatingInfoCards() {
+  return (
+    <div className="absolute inset-0 pointer-events-none hidden lg:block" aria-hidden="true">
+      {/* Safety card - top right area */}
+      <motion.div
+        className="absolute top-32 right-[8%] pointer-events-auto"
+        initial={{ opacity: 0, scale: 0.8, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.7 }}
+      >
+        <motion.div
+          className="flex items-center gap-3 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 px-4 py-3 shadow-lg cursor-default"
+          animate={{ y: [0, -6, 0] }}
+          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+          whileHover={{ scale: 1.05, backgroundColor: "rgba(255,255,255,0.15)" }}
+        >
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-green-400/20">
+            <Shield className="h-4 w-4 text-green-300" />
+          </div>
+          <div>
+            <p className="text-xs font-semibold text-primary-foreground">Perjalanan Aman</p>
+            <p className="text-[10px] text-primary-foreground/50">Armada terawat & berasuransi</p>
+          </div>
+        </motion.div>
+      </motion.div>
+
+      {/* Rating card - middle right */}
+      <motion.div
+        className="absolute top-[46%] right-[4%] pointer-events-auto"
+        initial={{ opacity: 0, scale: 0.8, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.9 }}
+      >
+        <motion.div
+          className="flex items-center gap-3 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 px-4 py-3 shadow-lg cursor-default"
+          animate={{ y: [0, 8, 0] }}
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+          whileHover={{ scale: 1.05, backgroundColor: "rgba(255,255,255,0.15)" }}
+        >
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-yellow-400/20">
+            <Star className="h-4 w-4 text-yellow-300" />
+          </div>
+          <div>
+            <p className="text-xs font-semibold text-primary-foreground">Rating 4.8/5</p>
+            <p className="text-[10px] text-primary-foreground/50">Dari 10.000+ penumpang</p>
+          </div>
+        </motion.div>
+      </motion.div>
+
+      {/* Time card - lower right */}
+      <motion.div
+        className="absolute bottom-[30%] right-[12%] pointer-events-auto"
+        initial={{ opacity: 0, scale: 0.8, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 1.1 }}
+      >
+        <motion.div
+          className="flex items-center gap-3 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 px-4 py-3 shadow-lg cursor-default"
+          animate={{ y: [0, -5, 0] }}
+          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+          whileHover={{ scale: 1.05, backgroundColor: "rgba(255,255,255,0.15)" }}
+        >
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-300/20">
+            <Clock className="h-4 w-4 text-blue-200" />
+          </div>
+          <div>
+            <p className="text-xs font-semibold text-primary-foreground">Tepat Waktu</p>
+            <p className="text-[10px] text-primary-foreground/50">98% keberangkatan on-time</p>
+          </div>
+        </motion.div>
+      </motion.div>
+    </div>
+  );
+}
+
+function QuickRouteSearch() {
+  const [selectedFrom, setSelectedFrom] = useState("");
+  const [selectedTo, setSelectedTo] = useState("");
+  const [showResult, setShowResult] = useState(false);
+  const [result, setResult] = useState<(typeof ROUTES)[0] | null>(null);
+
+  const cities = [...new Set(ROUTES.flatMap((r) => [r.from, r.to]))].sort();
+
+  function handleSearch() {
+    const found = ROUTES.find(
+      (r) => r.from === selectedFrom && r.to === selectedTo
+    );
+    setResult(found || null);
+    setShowResult(true);
+  }
+
+  return (
+    <motion.div
+      className="hidden lg:block relative z-10"
+      initial={{ opacity: 0, y: 30 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, delay: 0.5, ease: "easeOut" }}
+    >
+      <div className="rounded-2xl bg-white/[0.08] backdrop-blur-xl border border-white/[0.12] p-6 shadow-2xl max-w-sm">
+        <div className="flex items-center gap-2 mb-5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-foreground/10">
+            <Bus className="h-4 w-4 text-primary-foreground" />
+          </div>
+          <h3 className="text-sm font-semibold text-primary-foreground">Cari Rute Cepat</h3>
+        </div>
+
+        <div className="flex flex-col gap-3">
+          {/* From selector */}
+          <div className="relative">
+            <label className="text-[10px] uppercase tracking-wider text-primary-foreground/40 mb-1 block font-medium">Kota Asal</label>
+            <div className="relative">
+              <select
+                value={selectedFrom}
+                onChange={(e) => { setSelectedFrom(e.target.value); setShowResult(false); }}
+                className="w-full appearance-none rounded-lg bg-white/10 border border-white/10 px-3 py-2.5 text-sm text-primary-foreground placeholder:text-primary-foreground/30 focus:outline-none focus:border-white/25 transition-colors cursor-pointer"
+              >
+                <option value="" className="text-foreground">Pilih kota...</option>
+                {cities.map((c) => (
+                  <option key={c} value={c} className="text-foreground">{c}</option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-primary-foreground/40 pointer-events-none" />
+            </div>
+          </div>
+
+          {/* To selector */}
+          <div className="relative">
+            <label className="text-[10px] uppercase tracking-wider text-primary-foreground/40 mb-1 block font-medium">Kota Tujuan</label>
+            <div className="relative">
+              <select
+                value={selectedTo}
+                onChange={(e) => { setSelectedTo(e.target.value); setShowResult(false); }}
+                className="w-full appearance-none rounded-lg bg-white/10 border border-white/10 px-3 py-2.5 text-sm text-primary-foreground placeholder:text-primary-foreground/30 focus:outline-none focus:border-white/25 transition-colors cursor-pointer"
+              >
+                <option value="" className="text-foreground">Pilih kota...</option>
+                {cities.map((c) => (
+                  <option key={c} value={c} className="text-foreground">{c}</option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-primary-foreground/40 pointer-events-none" />
+            </div>
+          </div>
+
+          {/* Search button */}
+          <button
+            onClick={handleSearch}
+            disabled={!selectedFrom || !selectedTo}
+            className="mt-1 w-full rounded-lg bg-primary-foreground/20 border border-primary-foreground/10 py-2.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary-foreground/30 disabled:opacity-30 disabled:cursor-not-allowed"
+          >
+            Cari Rute
+          </button>
+        </div>
+
+        {/* Result */}
+        <AnimatePresence mode="wait">
+          {showResult && (
+            <motion.div
+              key={result ? "found" : "notfound"}
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3 }}
+              className="overflow-hidden"
+            >
+              {result ? (
+                <div className="mt-4 rounded-lg bg-white/10 border border-white/10 p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs text-primary-foreground/50">Rute ditemukan</span>
+                    <span className="text-[10px] rounded-full bg-green-400/20 text-green-300 px-2 py-0.5 font-medium">
+                      {result.cls}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-primary-foreground font-semibold">
+                    <span>{result.from}</span>
+                    <ArrowRight className="h-3 w-3 text-primary-foreground/40" />
+                    <span>{result.to}</span>
+                  </div>
+                  <div className="flex items-center justify-between mt-3">
+                    <span className="text-lg font-bold text-primary-foreground">{result.price}</span>
+                    <span className="text-xs text-primary-foreground/50 flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      {result.duration}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-4 rounded-lg bg-white/10 border border-white/10 p-4 text-center">
+                  <p className="text-xs text-primary-foreground/50">Rute tidak ditemukan. Hubungi kami untuk info lebih lanjut.</p>
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </motion.div>
+  );
+}
+
 export default function HeroSection() {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -231,12 +437,16 @@ export default function HeroSection() {
       {/* Bus illustration - right side */}
       <HeroBusIllustration />
 
-      {/* Content */}
+      {/* Floating info cards */}
+      <FloatingInfoCards />
+
+      {/* Content - two column grid */}
       <motion.div
         className="relative z-10 mx-auto max-w-7xl w-full px-6 pt-28 pb-20 md:pt-32 md:pb-24"
         style={{ y: textY }}
       >
-        <div className="max-w-2xl">
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        <div>
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
@@ -310,6 +520,12 @@ export default function HeroSection() {
               Keberangkatan Setiap Hari
             </span>
           </motion.div>
+        </div>
+
+        {/* Right column - Route Search widget */}
+        <div className="flex justify-center lg:justify-end">
+          <QuickRouteSearch />
+        </div>
         </div>
       </motion.div>
     </section>
