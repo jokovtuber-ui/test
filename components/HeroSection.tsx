@@ -81,31 +81,124 @@ function RouteLines() {
   );
 }
 
-function BusIcon() {
+function BackgroundPattern() {
+  return (
+    <svg
+      className="absolute inset-0 w-full h-full pointer-events-none"
+      aria-hidden="true"
+      preserveAspectRatio="none"
+    >
+      <defs>
+        {/* Dot grid pattern */}
+        <pattern id="dot-pattern" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="white" opacity="0.07" />
+        </pattern>
+        {/* Diagonal lines pattern */}
+        <pattern id="diag-lines" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="20" stroke="white" strokeWidth="0.5" opacity="0.04" />
+        </pattern>
+        {/* Radial highlight behind bus */}
+        <radialGradient id="bus-glow" cx="75%" cy="50%" r="35%" fx="75%" fy="50%">
+          <stop offset="0%" stopColor="white" stopOpacity="0.08" />
+          <stop offset="100%" stopColor="white" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#dot-pattern)" />
+      <rect width="100%" height="100%" fill="url(#diag-lines)" />
+      <rect width="100%" height="100%" fill="url(#bus-glow)" />
+    </svg>
+  );
+}
+
+function HeroBusIllustration() {
   return (
     <motion.div
-      className="absolute bottom-16 right-[10%] hidden lg:block"
-      animate={{ x: [0, 20, 0], y: [0, -6, 0] }}
-      transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+      className="absolute right-0 bottom-0 hidden lg:flex items-end justify-end pointer-events-none"
+      style={{ width: "50%", height: "100%" }}
+      initial={{ opacity: 0, x: 80 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.9, delay: 0.4, ease: "easeOut" }}
     >
+      {/* Road surface */}
       <svg
-        width="80"
-        height="50"
-        viewBox="0 0 80 50"
+        className="absolute bottom-0 right-0 w-full"
+        viewBox="0 0 700 60"
         fill="none"
-        className="text-primary-foreground/20"
         aria-hidden="true"
+        preserveAspectRatio="xMaxYMax meet"
       >
-        <rect x="5" y="8" width="65" height="28" rx="6" fill="currentColor" />
-        <rect x="10" y="12" width="12" height="10" rx="2" fill="hsl(213, 75%, 50%)" opacity="0.5" />
-        <rect x="26" y="12" width="12" height="10" rx="2" fill="hsl(213, 75%, 50%)" opacity="0.5" />
-        <rect x="42" y="12" width="12" height="10" rx="2" fill="hsl(213, 75%, 50%)" opacity="0.5" />
-        <rect x="0" y="32" width="75" height="4" rx="2" fill="currentColor" />
-        <circle cx="20" cy="40" r="6" fill="currentColor" />
-        <circle cx="20" cy="40" r="3" fill="hsl(213, 75%, 50%)" opacity="0.4" />
-        <circle cx="55" cy="40" r="6" fill="currentColor" />
-        <circle cx="55" cy="40" r="3" fill="hsl(213, 75%, 50%)" opacity="0.4" />
+        <rect y="20" width="700" height="40" fill="white" opacity="0.04" rx="4" />
+        <line x1="0" y1="38" x2="700" y2="38" stroke="white" strokeWidth="2" strokeDasharray="24 16" opacity="0.12" />
       </svg>
+
+      {/* Bus body */}
+      <motion.svg
+        className="relative z-10 mb-6 mr-8 xl:mr-16 drop-shadow-2xl"
+        width="420"
+        height="260"
+        viewBox="0 0 420 260"
+        fill="none"
+        aria-hidden="true"
+        animate={{ y: [0, -6, 0] }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+      >
+        {/* Shadow under bus */}
+        <ellipse cx="210" cy="252" rx="170" ry="8" fill="black" opacity="0.15" />
+
+        {/* Main body */}
+        <rect x="30" y="60" width="360" height="150" rx="16" fill="white" opacity="0.18" />
+        <rect x="30" y="60" width="360" height="150" rx="16" stroke="white" strokeWidth="1.5" opacity="0.25" />
+
+        {/* Roof line / accent stripe */}
+        <rect x="30" y="60" width="360" height="24" rx="16" fill="white" opacity="0.1" />
+        <rect x="42" y="90" width="336" height="3" rx="1.5" fill="white" opacity="0.2" />
+
+        {/* Windows row */}
+        <rect x="52" y="100" width="44" height="50" rx="8" fill="white" opacity="0.12" stroke="white" strokeWidth="1" strokeOpacity="0.2" />
+        <rect x="106" y="100" width="44" height="50" rx="8" fill="white" opacity="0.12" stroke="white" strokeWidth="1" strokeOpacity="0.2" />
+        <rect x="160" y="100" width="44" height="50" rx="8" fill="white" opacity="0.12" stroke="white" strokeWidth="1" strokeOpacity="0.2" />
+        <rect x="214" y="100" width="44" height="50" rx="8" fill="white" opacity="0.12" stroke="white" strokeWidth="1" strokeOpacity="0.2" />
+        <rect x="268" y="100" width="44" height="50" rx="8" fill="white" opacity="0.12" stroke="white" strokeWidth="1" strokeOpacity="0.2" />
+
+        {/* Door */}
+        <rect x="325" y="100" width="52" height="80" rx="8" fill="white" opacity="0.08" stroke="white" strokeWidth="1" strokeOpacity="0.2" />
+        <line x1="351" y1="105" x2="351" y2="175" stroke="white" strokeWidth="0.5" opacity="0.15" />
+        <circle cx="342" cy="140" r="2.5" fill="white" opacity="0.3" />
+
+        {/* Front windshield */}
+        <path d="M30 76 C30 68 38 60 46 60 L64 60 L64 150 L30 150 Z" fill="white" opacity="0.1" stroke="white" strokeWidth="1" strokeOpacity="0.15" />
+
+        {/* Headlights */}
+        <rect x="30" y="170" width="16" height="10" rx="3" fill="white" opacity="0.3" />
+        <rect x="30" y="185" width="10" height="6" rx="2" fill="#fbbf24" opacity="0.35" />
+
+        {/* Tail lights */}
+        <rect x="374" y="172" width="16" height="8" rx="3" fill="#ef4444" opacity="0.3" />
+
+        {/* Bumper */}
+        <rect x="26" y="206" width="368" height="8" rx="4" fill="white" opacity="0.12" />
+
+        {/* Side stripe decoration */}
+        <rect x="50" y="160" width="268" height="3" rx="1.5" fill="white" opacity="0.15" />
+        <rect x="50" y="168" width="180" height="2" rx="1" fill="white" opacity="0.08" />
+
+        {/* Wheels */}
+        <circle cx="100" cy="226" r="24" fill="white" opacity="0.12" stroke="white" strokeWidth="1.5" strokeOpacity="0.25" />
+        <circle cx="100" cy="226" r="14" fill="white" opacity="0.08" stroke="white" strokeWidth="1" strokeOpacity="0.15" />
+        <circle cx="100" cy="226" r="5" fill="white" opacity="0.2" />
+
+        <circle cx="310" cy="226" r="24" fill="white" opacity="0.12" stroke="white" strokeWidth="1.5" strokeOpacity="0.25" />
+        <circle cx="310" cy="226" r="14" fill="white" opacity="0.08" stroke="white" strokeWidth="1" strokeOpacity="0.15" />
+        <circle cx="310" cy="226" r="5" fill="white" opacity="0.2" />
+
+        {/* Mirror */}
+        <rect x="20" y="108" width="12" height="18" rx="4" fill="white" opacity="0.15" />
+
+        {/* Brand text on side */}
+        <text x="140" y="195" fill="white" opacity="0.2" fontSize="14" fontWeight="700" fontFamily="sans-serif" letterSpacing="4">
+          TIKETBUS
+        </text>
+      </motion.svg>
     </motion.div>
   );
 }
@@ -126,12 +219,17 @@ export default function HeroSection() {
       className="relative min-h-[100dvh] flex items-center overflow-hidden"
       style={{ background: "linear-gradient(145deg, hsl(213, 75%, 50%) 0%, hsl(215, 85%, 35%) 100%)" }}
     >
-      {/* Background layer with parallax */}
+      {/* Background pattern layer */}
+      <BackgroundPattern />
+
+      {/* Parallax decorative layer */}
       <motion.div className="absolute inset-0" style={{ y: bgY }}>
         <RouteLines />
         <Particles />
-        <BusIcon />
       </motion.div>
+
+      {/* Bus illustration - right side */}
+      <HeroBusIllustration />
 
       {/* Content */}
       <motion.div
